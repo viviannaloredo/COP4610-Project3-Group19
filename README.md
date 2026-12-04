@@ -6,9 +6,9 @@ This project implements a shell in C that reads and modifies a FAT32 file system
 
 ## Group Members
 
-- Vivianna Loredo - [FSU email]
-- Damian Abrego - [FSU email]
-- Xavier Rosario - [FSU email]
+- Vivianna Loredo
+- Damian Abrego
+- Xavier Rosario
 
 ## Division of Labor
 
@@ -20,8 +20,6 @@ This project implements a shell in C that reads and modifies a FAT32 file system
 | Part 4 - Read | `open`, `close`, `lsof`, `lseek`, `read` | Damian, Xavier |
 | Part 5 - Update | `write`, `mv` | Damian, Xavier |
 | Part 6 - Delete | `rm`, `rmdir` | Damian, Vivianna |
-
-Vivianna completed the initial implementation of Parts 1, 2, 3, and 6, set up the shared FAT32 structures and helper functions, and tested the commands on macOS and linprog. Damian and Xavier are assigned Parts 4 and 5, along with the shared sections listed above. Their final contributions will be added once their code is integrated.
 
 ## File Listing
 
