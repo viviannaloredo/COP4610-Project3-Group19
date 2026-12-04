@@ -1,0 +1,7 @@
+bin/
+obj/
+*.o
+*.img
+*.tar.gz
+*.zip
+.DS_Store
