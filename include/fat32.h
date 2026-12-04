@@ -70,4 +70,29 @@ bool fat_get(Fat32 *fs, uint32_t cluster, uint32_t *next);
 int find_open_file(const Fat32 *fs, uint64_t entry_offset);
 bool directory_has_open_file(const Fat32 *fs, uint32_t cluster);
 
+/* A short directory entry and its exact byte location in the image. */
+typedef struct {
+    unsigned char raw[DIR_ENTRY_SIZE];
+    uint64_t offset;
+} DirEntry;
+
+typedef struct {
+    uint32_t cluster;
+    uint32_t position;
+    uint32_t visited;
+    bool done;
+} DirIterator;
+
+/* Iterator returns 1 for an entry, 0 at end, -1 on image/chain error. */
+void dir_iter_init(DirIterator *iter, uint32_t cluster);
+int dir_iter_next(Fat32 *fs, DirIterator *iter, DirEntry *entry);
+void dir_name(const DirEntry *entry, char name[13]);
+uint32_t dir_first_cluster(const DirEntry *entry);
+uint32_t dir_file_size(const DirEntry *entry);
+bool dir_is_directory(const DirEntry *entry);
+/* Lookup returns 1 if found, 0 if absent, -1 on error. */
+int dir_find(Fat32 *fs, uint32_t cluster, const char *name, DirEntry *entry);
+void cmd_ls(Fat32 *fs);
+void cmd_cd(Fat32 *fs, const char *name);
+
 #endif

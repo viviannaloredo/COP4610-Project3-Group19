@@ -39,6 +39,18 @@ int main(int argc, char *argv[]) {
                 } else {
                     running = false;
                 }
+            } else if (strcmp(command, "ls") == 0) {
+                if (tokens->size != 1) {
+                    fprintf(stderr, "Error: ls takes no arguments\n");
+                } else {
+                    cmd_ls(&fs);
+                }
+            } else if (strcmp(command, "cd") == 0) {
+                if (tokens->size != 2) {
+                    fprintf(stderr, "Error: usage: cd DIRNAME\n");
+                } else {
+                    cmd_cd(&fs, tokens->items[1]);
+                }
             } else {
                 fprintf(stderr, "Error: unknown command %s\n", command);
             }
