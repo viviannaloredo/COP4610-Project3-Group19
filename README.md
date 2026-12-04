@@ -21,8 +21,6 @@ This project implements a shell in C that reads and modifies a FAT32 file system
 | Part 5 - Update | `write`, `mv` | Damian, Xavier |
 | Part 6 - Delete | `rm`, `rmdir` | Damian, Vivianna |
 
-Vivianna set up the repository and shared FAT32 functions, implemented Parts 1, 2, 3, and 6, and tested the code on macOS and linprog. Damian and Xavier worked on Parts 4 and 5, including the open-file table, reading, writing, and moving files and directories. Their work was merged from Xavier's branch after integration and testing on linprog.
-
 ## File Listing
 
 | File | Description |
