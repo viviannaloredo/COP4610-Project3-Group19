@@ -103,7 +103,25 @@ bool dir_insert(Fat32 *fs, uint32_t cluster, DirEntry *entry);
 void cmd_mkdir(Fat32 *fs, const char *name);
 void cmd_creat(Fat32 *fs, const char *name);
 
+/* Finds a short entry plus the long-name slots stored right before it. */
+bool dir_entry_slots(Fat32 *fs, uint32_t dir_cluster, const DirEntry *target,
+                     DirEntry slots[21], size_t *count);
 void cmd_rm(Fat32 *fs, const char *name);
 void cmd_rmdir(Fat32 *fs, const char *name);
+
+/* Part 4: open file table and reading. */
+bool parse_uint32(const char *text, uint32_t *value);
+int lookup_open_file(Fat32 *fs, const char *name, char needed_mode, DirEntry *entry);
+bool path_has_open_file(const Fat32 *fs, const char *dir_path);
+void cmd_open(Fat32 *fs, const char *name, const char *flags);
+void cmd_close(Fat32 *fs, const char *name);
+void cmd_lsof(const Fat32 *fs);
+void cmd_lseek(Fat32 *fs, const char *name, const char *offset);
+bool chain_cluster_at(Fat32 *fs, uint32_t first, uint32_t index, uint32_t *cluster);
+void cmd_read(Fat32 *fs, const char *name, const char *size);
+
+/* Part 5: updating files and moving entries. */
+void cmd_write(Fat32 *fs, const char *name, const char *string);
+void cmd_mv(Fat32 *fs, const char *source, const char *destination);
 
 #endif
