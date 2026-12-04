@@ -1,32 +1,29 @@
 SRC := src
 OBJ := obj
 BIN := bin
-EXECUTABLE:= filesys
-
+EXEC := $(BIN)/filesys
 SRCS := $(wildcard $(SRC)/*.c)
 OBJS := $(patsubst $(SRC)/%.c,$(OBJ)/%.o,$(SRCS))
-INCS := -Iinclude/
-DIRS := $(OBJ)/ $(BIN)/
-EXEC := $(BIN)/$(EXECUTABLE)
-
+HEADERS := $(wildcard include/*.h)
 CC := gcc
-CFLAGS := -g -Wall -std=c99 $(INCS)
-LDFLAGS :=
+CFLAGS := -g -Wall -Wextra -std=c99 -Iinclude
+IMAGE ?= fat32.img
 
 all: $(EXEC)
 
-$(EXEC): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(EXEC)
+$(EXEC): $(OBJS) | $(BIN)
+	$(CC) $(CFLAGS) $(OBJS) -o $@
 
-$(OBJ)/%.o: $(SRC)/%.c
+$(OBJ)/%.o: $(SRC)/%.c $(HEADERS) | $(OBJ)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+$(OBJ) $(BIN):
+	mkdir -p $@
+
 run: $(EXEC)
-	$(EXEC)
+	$(EXEC) "$(IMAGE)"
 
 clean:
-	rm $(OBJ)/*.o $(EXEC)
+	rm -rf $(OBJ) $(BIN)
 
-$(shell mkdir -p $(DIRS))
-
-.PHONY: run clean all
+.PHONY: all run clean
