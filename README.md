@@ -2,7 +2,7 @@
 
 **Group 19**
 
-This project implements a shell in C that reads and modifies a FAT32 file system image. The shell keeps track of the current directory inside the image and allows users to navigate, create, read, update, and delete files and directories as each part is implemented.
+This project implements a shell in C that reads and modifies a FAT32 file system image. The shell allows users to navigate, create, read, update, and delete files and directories within the image.
 
 ## Group Members
 
@@ -21,6 +21,8 @@ This project implements a shell in C that reads and modifies a FAT32 file system
 | Part 5 - Update | `write`, `mv` | Damian, Xavier |
 | Part 6 - Delete | `rm`, `rmdir` | Damian, Vivianna |
 
+Vivianna set up the repository and shared FAT32 functions, implemented Parts 1, 2, 3, and 6, and tested the code on macOS and linprog. Damian and Xavier worked on Parts 4 and 5, including the open-file table, reading, writing, and moving files and directories. Their work was merged from Xavier's branch after integration and testing on linprog.
+
 ## File Listing
 
 | File | Description |
@@ -33,7 +35,11 @@ This project implements a shell in C that reads and modifies a FAT32 file system
 | `src/navigation.c` | Directory navigation and listing |
 | `src/allocation.c` | Cluster allocation and FAT updates |
 | `src/create.c` | File and directory creation |
-| `src/delete.c` | File and directory deletion and cluster reclamation |
+| `src/open_files.c` | Open-file table, modes, and offsets |
+| `src/read.c` | Reading file data across clusters |
+| `src/write.c` | Writing file data and extending cluster chains |
+| `src/move.c` | Moving and renaming files and directories |
+| `src/delete.c` | Deletion and cluster reclamation |
 | `include/fat32.h` | Shared structures and function declarations |
 | `include/lexer.h` | Tokenizer declarations |
 | `Makefile` | Builds and cleans the project |
@@ -48,34 +54,36 @@ The project uses C99, GCC, Make, and the standard C library. From the project di
 make
 ```
 
-Place the extracted `fat32.img` provided on Canvas in the project directory and run:
+This creates the executable `bin/filesys`. Place the extracted `fat32.img` provided on Canvas in the project directory and run:
 
 ```bash
 ./bin/filesys fat32.img
 ```
 
-You can also run `make run`. Enter `exit` to close the program. To remove the executable and object files, run `make clean`.
+You can also use `make run`. Enter `exit` to close the program and `make clean` from the terminal to remove the generated build files.
 
 ## Group Meetings
 
 | Date | Format | Discussion |
 | --- | --- | --- |
 | Nov 17, 2026 | Virtual | Reviewed the project requirements and divided the work. |
-| Nov 30, 2026 | Virtual | Discussed project progress and the remaining implementation. |
+| Nov 30, 2026 | Virtual | Discussed project progress and remaining work. |
 | Dec 4, 2026 | Virtual | Reviewed testing and integration. |
 
 ## Testing
 
-Parts 1, 2, 3, and 6 compiled and passed functionality tests on macOS and linprog. We tested valid and invalid commands, nested directories, multi-cluster directory listings, creation, deletion, and persistence. The original and test images passed `fsck.fat -n` on linprog. Both reported 226 files and 580 allocated clusters after the create/delete test.
+All 15 required commands were tested on linprog. Testing included nested directories, multi-cluster reads and writes, moving and renaming, open-file permissions, the 10-file limit, invalid commands, deletion, and persistence after restarting.
+
+The cross-cluster test verified 1,224 bytes of file data. After deleting the test files and directories, `fsck.fat -n` reported 226 files and 580 allocated clusters, matching the original image, with no filesystem errors reported. Valgrind reported 122 allocations and 122 frees, 0 bytes in use at exit, and 0 memory errors. The longest source line was 99 characters.
 
 ## Bugs / Known Issues
 
-Parts 4 and 5 are pending integration. Open-file deletion protection still needs to be tested with the actual `open` and `close` commands. No issues were observed in the completed functionality tests.
+No issues were observed during the final integration tests.
 
 ## Extra Credit
 
-None implemented at this stage.
+None implemented.
 
 ## Considerations
 
-Changes are made directly to the image, so testing should be done on a copy. The FAT32 image, object files, and generated executable are not included in the repository.
+Changes are made directly to the image, so testing should be done on a copy. Long filenames and multi-component paths are not supported, in accordance with the project assumptions. The FAT32 image, object files, and generated executable are not included in the repository.
