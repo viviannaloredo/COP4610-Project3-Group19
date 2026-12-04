@@ -67,9 +67,9 @@ static unsigned char name_checksum(const unsigned char *name) {
 }
 
 /* Scan physical slots, including long-name entries across cluster boundaries. */
-static bool deletion_slots(Fat32 *fs, const DirEntry *target, DirEntry slots[21],
-                           size_t *count) {
-    uint32_t cluster = fs->cwd_cluster;
+bool dir_entry_slots(Fat32 *fs, uint32_t dir_cluster, const DirEntry *target,
+                     DirEntry slots[21], size_t *count) {
+    uint32_t cluster = dir_cluster;
     size_t pending = 0;
     for (uint32_t visited = 0; visited < fs->data_clusters; visited++) {
         uint64_t base;
@@ -146,7 +146,7 @@ static bool remove_entry(Fat32 *fs, const DirEntry *entry) {
     ChainLink *links;
     size_t count, slot_count;
     DirEntry slots[21];
-    if (!deletion_slots(fs, entry, slots, &slot_count) ||
+    if (!dir_entry_slots(fs, fs->cwd_cluster, entry, slots, &slot_count) ||
         !collect_chain(fs, dir_first_cluster(entry), &links, &count)) {
         return false;
     }

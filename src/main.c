@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
         tokenlist *tokens = get_tokens(input);
         free(input);
         if (!tokens) {
-            fprintf(stderr, "Error: invalid command or insufficient memory\n");
+            fprintf(stderr, "Error: invalid input (check that STRING has both quotation marks)\n");
             continue;
         }
         if (tokens->size > 0) {
@@ -66,6 +66,48 @@ int main(int argc, char *argv[]) {
                     cmd_rm(&fs, tokens->items[1]);
                 } else {
                     cmd_rmdir(&fs, tokens->items[1]);
+                }
+            } else if (strcmp(command, "open") == 0) {
+                if (tokens->size != 3) {
+                    fprintf(stderr, "Error: usage: open FILENAME FLAGS\n");
+                } else {
+                    cmd_open(&fs, tokens->items[1], tokens->items[2]);
+                }
+            } else if (strcmp(command, "close") == 0) {
+                if (tokens->size != 2) {
+                    fprintf(stderr, "Error: usage: close FILENAME\n");
+                } else {
+                    cmd_close(&fs, tokens->items[1]);
+                }
+            } else if (strcmp(command, "lsof") == 0) {
+                if (tokens->size != 1) {
+                    fprintf(stderr, "Error: lsof takes no arguments\n");
+                } else {
+                    cmd_lsof(&fs);
+                }
+            } else if (strcmp(command, "lseek") == 0) {
+                if (tokens->size != 3) {
+                    fprintf(stderr, "Error: usage: lseek FILENAME OFFSET\n");
+                } else {
+                    cmd_lseek(&fs, tokens->items[1], tokens->items[2]);
+                }
+            } else if (strcmp(command, "read") == 0) {
+                if (tokens->size != 3) {
+                    fprintf(stderr, "Error: usage: read FILENAME SIZE\n");
+                } else {
+                    cmd_read(&fs, tokens->items[1], tokens->items[2]);
+                }
+            } else if (strcmp(command, "write") == 0) {
+                if (tokens->size != 3) {
+                    fprintf(stderr, "Error: usage: write FILENAME \"STRING\"\n");
+                } else {
+                    cmd_write(&fs, tokens->items[1], tokens->items[2]);
+                }
+            } else if (strcmp(command, "mv") == 0) {
+                if (tokens->size != 3) {
+                    fprintf(stderr, "Error: usage: mv SOURCE DESTINATION\n");
+                } else {
+                    cmd_mv(&fs, tokens->items[1], tokens->items[2]);
                 }
             } else {
                 fprintf(stderr, "Error: unknown command %s\n", command);
