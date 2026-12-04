@@ -110,3 +110,61 @@ int dir_find(Fat32 *fs, uint32_t cluster, const char *name, DirEntry *entry) {
     }
     return status;
 }
+
+/* Insert into a deleted/end slot, or extend a full directory's cluster chain. */
+bool dir_insert(Fat32 *fs, uint32_t cluster, DirEntry *entry) {
+    for (uint32_t visited = 0; visited < fs->data_clusters; visited++) {
+        uint64_t base;
+        uint32_t next;
+        if (!cluster_offset(fs, cluster, &base) || !fat_get(fs, cluster, &next)) {
+            return false;
+        }
+        for (uint32_t pos = 0; pos < fs->cluster_size; pos += DIR_ENTRY_SIZE) {
+            unsigned char first;
+            uint64_t offset = base + pos;
+            if (!image_read(fs, offset, &first, 1)) {
+                return false;
+            }
+            if (first != 0 && first != 0xE5) {
+                continue;
+            }
+            /* Preserve an end marker if another physical slot follows it. */
+            if (first == 0) {
+                unsigned char zero = 0;
+                uint64_t following = offset + DIR_ENTRY_SIZE;
+                bool exists = pos + DIR_ENTRY_SIZE < fs->cluster_size;
+                if (!exists && next < FAT_EOC) {
+                    if (!cluster_offset(fs, next, &following)) {
+                        return false;
+                    }
+                    exists = true;
+                }
+                if (exists && !image_write(fs, following, &zero, 1)) {
+                    return false;
+                }
+            }
+            entry->offset = offset;
+            return image_write(fs, offset, entry->raw, DIR_ENTRY_SIZE);
+        }
+        if (next >= FAT_EOC) {
+            uint32_t added;
+            uint64_t offset;
+            if (!fat_allocate(fs, &added)) {
+                return false;
+            }
+            if (!cluster_offset(fs, added, &offset) ||
+                !image_write(fs, offset, entry->raw, DIR_ENTRY_SIZE) ||
+                !fat_set(fs, cluster, added)) {
+                fat_set(fs, added, 0);
+                return false;
+            }
+            entry->offset = offset;
+            return true;
+        }
+        if (!valid_cluster(fs, next)) {
+            return false;
+        }
+        cluster = next;
+    }
+    return false;
+}

@@ -51,6 +51,22 @@ int main(int argc, char *argv[]) {
                 } else {
                     cmd_cd(&fs, tokens->items[1]);
                 }
+            } else if (strcmp(command, "mkdir") == 0 || strcmp(command, "creat") == 0) {
+                if (tokens->size != 2) {
+                    fprintf(stderr, "Error: usage: %s NAME\n", command);
+                } else if (strcmp(command, "mkdir") == 0) {
+                    cmd_mkdir(&fs, tokens->items[1]);
+                } else {
+                    cmd_creat(&fs, tokens->items[1]);
+                }
+            } else if (strcmp(command, "rm") == 0 || strcmp(command, "rmdir") == 0) {
+                if (tokens->size != 2) {
+                    fprintf(stderr, "Error: usage: %s NAME\n", command);
+                } else if (strcmp(command, "rm") == 0) {
+                    cmd_rm(&fs, tokens->items[1]);
+                } else {
+                    cmd_rmdir(&fs, tokens->items[1]);
+                }
             } else {
                 fprintf(stderr, "Error: unknown command %s\n", command);
             }

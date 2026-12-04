@@ -95,4 +95,15 @@ int dir_find(Fat32 *fs, uint32_t cluster, const char *name, DirEntry *entry);
 void cmd_ls(Fat32 *fs);
 void cmd_cd(Fat32 *fs, const char *name);
 
+bool fat_set(Fat32 *fs, uint32_t cluster, uint32_t value);
+bool fat_allocate(Fat32 *fs, uint32_t *cluster);
+bool dir_encode_name(const char *name, unsigned char raw[11]);
+void dir_set_cluster(DirEntry *entry, uint32_t cluster);
+bool dir_insert(Fat32 *fs, uint32_t cluster, DirEntry *entry);
+void cmd_mkdir(Fat32 *fs, const char *name);
+void cmd_creat(Fat32 *fs, const char *name);
+
+void cmd_rm(Fat32 *fs, const char *name);
+void cmd_rmdir(Fat32 *fs, const char *name);
+
 #endif
